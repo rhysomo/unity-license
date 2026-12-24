@@ -1,6 +1,6 @@
 {
   "name": "unity-license",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "GitHub Action that activates a Unity Personal license on a runner",
   "private": true,
   "type": "module",
