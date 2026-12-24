@@ -1,0 +1,19 @@
+name: Unity License
+description: Makes sure the runner has an active Unity license, activating a Unity Personal license with a Unity account when it does not.
+
+inputs:
+  email:
+    description: Email of the Unity account to activate the license with. Used only when the runner has no active license.
+  password:
+    description: Password of the Unity account to activate the license with.
+  project-path:
+    description: Path to the Unity project, whose editor version decides which licensing client to use.
+    default: .
+
+runs:
+  using: node24
+  main: dist/main/index.js
+
+branding:
+  icon: unlock
+  color: gray-dark
