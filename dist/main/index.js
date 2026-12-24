@@ -28574,7 +28574,7 @@ const external_node_timers_promises_namespaceObject = __WEBPACK_EXTERNAL_createR
 ;// CONCATENATED MODULE: ./src/activation.ts
 
 function activationResult(exitCode, output) {
-    // The client exits with 0 even when it gets no seat, so the output is checked as well.
+    // The licensing client can exit with 0 even without assigning a seat; inspect output too.
     if (refused.test(output))
         return 'refused';
     if (activation_transient.test(output))
@@ -28591,7 +28591,7 @@ function clientCandidates(editorPath, platform) {
 function editorVersion(projectVersion) {
     return projectVersion.match(/^m_EditorVersion: (\S+)/m)?.[1] ?? null;
 }
-// Temporary failures of the Unity license server, worth another attempt.
+// Transient license server errors that can succeed on retry.
 const activation_transient = /TimeoutPolicy did not complete|Access token is unavailable|License activation has failed|License is not active/;
 const refused = /No seat available|No license activation|entitlement groups and 0 free entitlements/;
 
@@ -28632,26 +28632,26 @@ async function main() {
     const email = core.getInput('email');
     const password = core.getInput('password', { trimWhitespace: false });
     if (!email || !password)
-        throw new Error('Unity has no active license, and no account was given to activate one.');
+        throw new Error('No active Unity license found and email/password inputs were not provided.');
     core.setSecret(email);
     core.setSecret(password);
     await activate(await licensingClient(core.getInput('project-path')), email, password);
-    core.info('Activated a Unity Personal license.');
+    core.info('Activated Unity Personal license.');
 }
-// The licensing client ships inside the editor the project uses.
+// Locate the licensing client bundled with the project's Unity Editor.
 async function licensingClient(projectPath) {
     const version = editorVersion(await (0,promises_namespaceObject.readFile)((0,external_node_path_namespaceObject.join)(projectPath, 'ProjectSettings/ProjectVersion.txt'), 'utf8'));
     if (!version)
-        throw new Error('Could not read the editor version from ProjectSettings/ProjectVersion.txt.');
+        throw new Error('Failed to read editor version from ProjectSettings/ProjectVersion.txt.');
     const candidates = clientCandidates(await editorPath(version), process.platform);
     const client = candidates.find((candidate) => (0,external_node_fs_namespaceObject.existsSync)(candidate));
     if (!client)
-        throw new Error(`Could not find the licensing client of Unity ${version}: ${candidates.join(', ')}`);
+        throw new Error(`Unity ${version} licensing client not found in: ${candidates.join(', ')}`);
     return client;
 }
 async function activate(client, email, password) {
     for (let attempt = 1; attempt <= attempts; attempt += 1) {
-        // The licensing client accepts the password only as a command argument.
+        // Unity.Licensing.Client accepts the password only via CLI argument.
         const { exitCode, stdout, stderr } = await getExecOutput(client, ['--activate-all', '--include-personal', '--username', email, '--password', password], { ignoreReturnCode: true });
         const result = activationResult(exitCode, `${stdout}${stderr}`);
         if (result === 'activated')
@@ -28659,10 +28659,10 @@ async function activate(client, email, password) {
         if (result === 'refused' || attempt === attempts)
             break;
         const delay = 20 * 2 ** (attempt - 1);
-        core.warning(`The Unity license server seems to be failing temporarily. Retrying in ${delay} seconds (${attempt}/${attempts}).`);
+        core.warning(`Transient Unity license server error; retrying in ${delay}s (${attempt}/${attempts}).`);
         await (0,external_node_timers_promises_namespaceObject.setTimeout)(delay * 1000);
     }
-    throw new Error('Could not activate a Unity Personal license.');
+    throw new Error('Failed to activate Unity Personal license.');
 }
 const attempts = 5;
 main().catch((error) => core.setFailed(error instanceof Error ? error : String(error)));
