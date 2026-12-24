@@ -1,17 +1,13 @@
 import * as exec from '@actions/exec';
 
-interface License {
-  product: string;
-  type: string;
+export function licenseStatus(): Promise<{ active: boolean; licenses: License[] }> {
+  return unity('license', 'status');
 }
 
-interface CliResult<T> {
-  success: boolean;
-  data: T;
-  errors: { message: string }[];
+export async function editorPath(version: string): Promise<string> {
+  return (await unity<{ path: string }>('editors', 'path', version)).path;
 }
 
-/** Unity CLI를 JSON 출력으로 실행하고 `data`를 돌려줍니다. */
 async function unity<T>(...args: string[]): Promise<T> {
   const { stdout } = await exec.getExecOutput('unity', [...args, '--json', '--no-banner'], {
     silent: true,
@@ -24,10 +20,13 @@ async function unity<T>(...args: string[]): Promise<T> {
   return result.data;
 }
 
-export function licenseStatus(): Promise<{ active: boolean; licenses: License[] }> {
-  return unity('license', 'status');
+interface License {
+  product: string;
+  type: string;
 }
 
-export async function editorPath(version: string): Promise<string> {
-  return (await unity<{ path: string }>('editors', 'path', version)).path;
+interface CliResult<T> {
+  success: boolean;
+  data: T;
+  errors: { message: string }[];
 }
