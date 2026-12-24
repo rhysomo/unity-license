@@ -1,13 +1,14 @@
 name: Unity License
-description: Makes sure the runner has an active Unity license, activating a Unity Personal license with a Unity account when it does not.
+description: Activates a Unity Personal license when the runner has no active license.
+author: insd47
 
 inputs:
   email:
-    description: Email of the Unity account to activate the license with. Used only when the runner has no active license.
+    description: Unity account email used to activate a Personal license when no active license exists.
   password:
-    description: Password of the Unity account to activate the license with.
+    description: Unity account password used to activate a Personal license.
   project-path:
-    description: Path to the Unity project, whose editor version decides which licensing client to use.
+    description: Path to the Unity project used to determine the Editor version.
     default: .
 
 runs:

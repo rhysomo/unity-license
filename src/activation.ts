@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
 export function activationResult(exitCode: number, output: string): ActivationResult {
-  // The client exits with 0 even when it gets no seat, so the output is checked as well.
+  // The licensing client can exit with 0 even without assigning a seat; inspect output too.
   if (refused.test(output)) return 'refused';
   if (transient.test(output)) return 'retry';
 
@@ -28,7 +28,7 @@ export function editorVersion(projectVersion: string): string | null {
   return projectVersion.match(/^m_EditorVersion: (\S+)/m)?.[1] ?? null;
 }
 
-// Temporary failures of the Unity license server, worth another attempt.
+// Transient license server errors that can succeed on retry.
 const transient =
   /TimeoutPolicy did not complete|Access token is unavailable|License activation has failed|License is not active/;
 

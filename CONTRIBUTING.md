@@ -9,8 +9,8 @@ Unity License is a TypeScript GitHub Action. `main` is protected, so all changes
 - Pull requests are squash-merged. Keep the suggested commit title when merging (`<PR title> (#N)`); it becomes the
   commit on `main` and the changelog entry.
 - Commits inside a branch are free-form. Only the pull request title is kept.
-- The action runs from `dist/`, bundled from `src/` with ncc. There is no need to commit `dist/`; the release PR
-  rebuilds it from source, whatever was committed.
+- The action runs from `dist/`, bundled from `src/` with ncc. Do not commit `dist/`; the release PR always rebuilds it
+  from source.
 
 ## Pull request titles
 
@@ -23,8 +23,8 @@ major.
 ## Breaking changes
 
 Mark a breaking change with `!` in the title. `Check` runs
-[Action Semver Checks](https://github.com/insd47/action-semver-checks) on `action.yml` and fails when it breaks
-compatibility with the base branch but the title has no `!`.
+[Action Semver Checks](https://github.com/insd47/action-semver-checks) on `action.yml` and fails if compatibility with
+the base branch is broken without `!` in the title.
 
 > This check only inspects declared inputs, outputs, and runtime in `action.yml`. It cannot detect behavioral changes
 > when metadata is unchanged, so mark those manually with `!`.
@@ -43,13 +43,13 @@ Releases are automated with [Release Please](https://github.com/googleapis/relea
 
 Do not bump versions or edit released changelog sections manually.
 
-> `main` carries the `dist/` of the latest release, not of its current source. Use a release tag such as `@v1`, never
-> `@main`.
+> `main` contains the `dist/` bundle from the latest release, not the latest source. Use a release tag such as `@v1`,
+> never `@main`.
 
-Release PRs are created, and their bundle pushed, using the `RELEASE_PLEASE_TOKEN` secret (a fine-grained personal
-access token with read and write access to Contents and Pull requests on this repository), because PRs and
-commits created with the default `GITHUB_TOKEN` do not trigger workflow checks. Renew this token before it expires, or
-the `Release PR` and `Bundle` jobs will fail.
+Release PRs and bundle commits use the `RELEASE_PLEASE_TOKEN` secret (a fine-grained personal access token with read and
+write access to Contents and Pull requests on this repository), because PRs and commits created with the default
+`GITHUB_TOKEN` do not trigger workflow checks. Renew this token before it expires, or the `Release PR` and `Bundle` jobs
+will fail.
 
 ## Local checks
 

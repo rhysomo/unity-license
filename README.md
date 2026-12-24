@@ -1,6 +1,6 @@
 # Unity License
 
-Activates a Unity Personal license with a Unity account when the runner has no active license. Intended to run before the build in workflows that build with an editor installed on the runner.
+Activates a Unity Personal license on a runner when no active license is present. Intended to run before build steps on runners with a local Unity Editor installation.
 
 ## Usage
 
@@ -22,21 +22,21 @@ build:
 
 ## Inputs
 
-| Name           | Description                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------- |
-| `email`        | Email of the Unity account to activate the license with. Used only when there is no active license |
-| `password`     | Password of the Unity account to activate the license with                                         |
-| `project-path` | Path to the Unity project, used to read the editor version. Defaults to the working directory      |
+| Name           | Description                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| `email`        | Unity account email for license activation. Required only when no active license exists    |
+| `password`     | Unity account password for license activation. Required only when no active license exists |
+| `project-path` | Path to the Unity project used to resolve the Editor version. Defaults to `.`              |
 
 ## Requirements and behavior
 
-- The Unity CLI (`unity`) and the editor version the project uses must be installed on the runner. The action reads the license status and the editor location through the CLI.
-- When there is an active license, the action does nothing and the account is not used.
-- When there is none, the action gets a Personal seat for the account with the licensing client inside the editor. Temporary failures of the Unity license server are retried up to five times with increasing delays.
-- The activated license stays on the runner. It is not activated again on every run, so an environment that creates a new runner each time uses one seat per run.
-- This way of activating was verified on self-hosted macOS and Windows runners. It was not verified on Linux runners.
+- Requires Unity CLI (`unity`) and the Unity Editor version specified in `ProjectSettings/ProjectVersion.txt` to be installed on the runner.
+- If an active license is already present, the action exits without using `email` or `password`.
+- Otherwise, it locates the Editor's `Unity.Licensing.Client` and activates a Personal seat. Transient license server errors are retried up to 5 times with exponential backoff starting at 20 seconds (20s, 40s, 80s, 160s).
+- Activated licenses persist on the runner and are not returned after the job. Ephemeral runners consume a seat on every run.
+- Tested on self-hosted macOS and Windows runners; Linux runners are untested.
 
-> The licensing client accepts the password only as a command argument. The password is visible in the process list of the runner for the few seconds of the activation, so do not use this action on a machine shared with other people. A Unity account dedicated to CI is recommended.
+> `Unity.Licensing.Client` accepts the password only as a CLI argument, making it briefly visible in the runner's process list during activation. Avoid shared machines and use a dedicated CI Unity account.
 
 ## License
 
