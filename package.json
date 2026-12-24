@@ -1,11 +1,11 @@
 {
   "name": "unity-license",
   "version": "0.1.0",
-  "description": "A GitHub Action for activating a Unity Personal license on a runner.",
+  "description": "GitHub Action that activates a Unity Personal license on a runner",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "ncc build src/main.ts -o dist/main --minify",
+    "build": "ncc build src/main.ts -o dist/main",
     "check": "pnpm format:check && pnpm typecheck && pnpm test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
