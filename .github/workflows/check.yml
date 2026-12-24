@@ -40,20 +40,20 @@ jobs:
           pnpm check
           pnpm build
 
-      - name: Compare action.yml against the base branch
+      - name: Check action.yml against base branch
         id: semver
         uses: insd47/action-semver-checks@v1
         with:
           base: ${{ github.event.pull_request.base.sha }}
 
-      - name: Require ! in the title of a breaking change
+      - name: Require ! for breaking changes
         if: steps.semver.outputs.bump == 'major' && !startsWith(github.head_ref, 'release-please--')
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
           [[ "$TITLE" =~ ^[a-z]+(\(.+\))?!: ]] && exit 0
 
-          echo "::error::action.yml breaks compatibility. Mark the title with ! (for example feat!: ...)."
+          echo "::error::Breaking change in action.yml requires ! in the PR title (e.g., feat!: ...)."
           exit 1
 
   bundle:
